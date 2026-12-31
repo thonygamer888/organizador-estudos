@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Meus estudos</title>
+<meta name="claude:search" content="Organizador de estudos para celular. A pessoa cadastra matérias e assuntos, marca o que estudou e vê as revisões e a semana. Cartões claros em cinza e roxo, com barras de progresso.">
+<style>
+:root{--fundo:#f3f3f6;--cartao:#fff;--texto:#1f1e25;--suave:#6b6976;--linha:#e4e3ea;--roxo:#7c22f5;--claro:#efe4ff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0}
+body{background:var(--fundo);color:var(--texto);font:16px/1.4 system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:22px 14px calc(140px + env(safe-area-inset-bottom,0px));overflow:hidden}
+h1{font-size:1.6rem;margin:0 4px 16px}
+h2{font-size:.95rem;margin:20px 4px 8px}
+p{color:var(--suave);margin:0 4px}
+small{display:block;color:var(--suave);font-size:.82rem}
+button,input{font:inherit;min-height:44px;border-radius:12px}
+button{border:0;background:none;color:var(--roxo);font-weight:600;cursor:pointer;transition:transform .12s}
+button:active{transform:scale(.97)}
+:focus-visible{outline:2px solid var(--roxo);outline-offset:2px}
+.cartao{background:var(--cartao);border:1px solid var(--linha);border-radius:18px;padding:14px;margin-bottom:12px}
+.topo{display:flex;align-items:center;gap:10px;width:100%;text-align:left;color:var(--texto);padding:0}
+.topo span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+.pct,.selo{background:var(--claro);color:var(--roxo);border-radius:8px;padding:3px 8px;font-size:.75rem;font-weight:700}
+.seta{color:var(--suave);transition:transform .25s}
+[aria-expanded=true] .seta{transform:rotate(180deg)}
+.barra{height:6px;background:var(--linha);border-radius:9px;margin-top:10px;overflow:hidden}
+.barra i{display:block;height:100%;background:var(--roxo);border-radius:9px;transition:width .5s}
+.linha{display:flex;align-items:center;gap:4px;border:1px solid var(--linha);border-radius:14px;margin-top:8px;padding-right:8px}
+.marcar{flex:1;display:flex;align-items:center;gap:12px;text-align:left;color:var(--texto);font-weight:500;padding:10px 12px;min-width:0;overflow-wrap:anywhere}
+.caixa{flex:none;width:22px;height:22px;border:2px solid var(--roxo);border-radius:7px;display:grid;place-items:center;font-size:.8rem;color:#fff}
+.feito{background:var(--fundo)}
+.feito .nome{text-decoration:line-through;color:var(--suave)}
+.feito .caixa{background:var(--roxo);animation:pop .3s}
+.apagar{color:var(--suave);min-width:44px}
+:root[data-tema=escuro]{--fundo:#17161b;--cartao:#222127;--texto:#eeedf2;--suave:#a8a5b3;--linha:#37353f;--roxo:#9d4dff;--claro:#34234f;color-scheme:dark}
+body{transition:background .3s,color .3s}
+header{max-width:520px;margin:auto;padding:18px 18px 0;text-align:center}
+.marca{display:inline-block;margin:0;color:var(--roxo);font-size:2rem;font-weight:800;letter-spacing:-.02em;padding-bottom:4px;background:linear-gradient(var(--roxo),var(--roxo)) left bottom/28px 4px no-repeat;transition:background-size .35s}
+.marca:hover,.marca:active{background-size:100% 4px}
+.dagua{display:block;margin:28px auto 0;padding:0 16px;color:var(--suave);font-weight:400;font-size:.8rem;font-style:italic}
+body{background-image:radial-gradient(circle at 50% -80px,#8b3dff30,transparent 320px);background-repeat:no-repeat}
+.cartao{border-color:#9d4dff80;animation:neon 2.8s ease-in-out infinite alternate}
+.linha{border-color:#9d4dff4d}
+.larga,.mais{box-shadow:0 6px 16px #7c22f54d}
+#amor{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;color:#fff;background:linear-gradient(160deg,#9d4dff,#4b148c);transition:opacity .6s,visibility .6s}
+#amor[hidden]{display:flex;opacity:0;visibility:hidden}
+#amor b{font-size:1.8rem;font-style:italic}
+#amor button{color:#fff;border:1px solid #fff;padding:0 28px}
+.coracao{font-size:6rem;line-height:1;animation:bate 1.2s ease-in-out infinite}
+@keyframes revela{from{clip-path:circle(0 at 50% 90%)}to{clip-path:circle(150% at 50% 90%)}}
+@keyframes neon{from{box-shadow:0 0 4px #9d4dff40,0 0 0 #9d4dff00}to{box-shadow:0 0 8px #9d4dff80,0 0 18px #9d4dff40}}
+@keyframes bate{50%{transform:scale(1.15)}}
+#tema{position:fixed;left:14px;bottom:calc(72px + env(safe-area-inset-bottom,0px));width:48px;height:48px;border-radius:50%;background:var(--cartao);border:1px solid var(--roxo);font-size:1.3rem;box-shadow:0 4px 14px #0003}
+.mesgrade{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;margin-top:8px}
+.dia{min-height:40px;padding:0;color:var(--texto);font-weight:500;border-radius:10px}
+.dia.hoje{border:2px solid var(--roxo)}
+.dia.marcado{background:var(--claro);color:var(--roxo);font-weight:700}
+.dia.prova{background:var(--roxo);color:#fff;font-weight:700}
+.dia[aria-pressed=true]{outline:2px solid var(--texto)}
+.evento{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:40px;overflow-wrap:anywhere}
+select{font:inherit;min-height:44px;border:1px solid var(--linha);border-radius:12px;background:var(--cartao);color:var(--texto)}
+#evento{flex-wrap:wrap;margin-bottom:0}
+#evento select{width:100%}
+#evento .mais{flex:none}
+.chips{display:flex;gap:4px;flex:none}
+.chip{min-height:32px;padding:0 7px;border-radius:8px;background:var(--fundo);color:var(--suave);font-size:.72rem;font-weight:700}
+.chip[aria-pressed=true]{background:var(--roxo);color:#fff}
+.linha .marcar{gap:8px;padding:10px 6px 10px 10px}
+.cabeca{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.cabeca h1{margin-bottom:0}
+.mais{width:44px;height:44px;border-radius:50%;background:var(--roxo);color:#fff;font-size:1.6rem;line-height:1}
+.rodape{display:flex;justify-content:space-between;gap:8px;margin-top:8px}
+.larga{display:block;width:100%;background:var(--roxo);color:#fff;min-height:50px}
+.contorno{display:block;width:100%;border:1px solid var(--roxo);margin-top:8px}
+form{display:flex;gap:8px;margin:10px 0}
+input{flex:1;min-width:0;border:1px solid var(--linha);background:var(--cartao);color:var(--texto);padding:0 12px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;background:var(--cartao);border-top:1px solid var(--linha);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;max-width:170px;color:var(--suave);font-size:.85rem}
+nav button[aria-current]{color:var(--roxo);background:var(--claro)}
+.entra{animation:entra .28s ease-out}
+.abre{animation:abre .25s ease-out}
+@keyframes entra{from{opacity:0;transform:translateX(var(--de,24px))}}
+@keyframes abre{from{opacity:0;transform:translateY(-8px)}}
+@keyframes pop{50%{transform:scale(1.3)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1 class="marca">meu planner</h1></header>
+<main><div id="tela"></div><button class="dagua" id="abrirAmor">Created by my love ♡</button></main>
+<div id="amor" role="dialog" aria-label="Created by my love" hidden><span class="coracao" aria-hidden="true">♥</span><b>Created by my love</b><button id="fecharAmor">Voltar</button></div>
+<button id="tema"></button>
+<nav>
+  <button data-aba="materias">Matérias</button>
+  <button data-aba="estudar">Estudar</button>
+  <button data-aba="revisoes">Revisões</button>
+  <button data-aba="semana">Semana</button>
+</nav>
+<script>
+const CHAVE='meus-estudos', INTERVALOS=[1,7,30], ABAS=['materias','estudar','revisoes','semana'];
+let materias=[], aba='materias', aberta=null, editando=false, form=null, anim='';
+try{materias=JSON.parse(localStorage.getItem(CHAVE))||[]}catch(e){}
+const salvar=()=>{try{localStorage.setItem(CHAVE,JSON.stringify(materias))}catch(e){}};
+let eventos=[], mes=0, sel=null;
+try{eventos=JSON.parse(localStorage.getItem(CHAVE+'-agenda'))||[]}catch(e){}
+const salvarAgenda=()=>{try{localStorage.setItem(CHAVE+'-agenda',JSON.stringify(eventos))}catch(e){}};
+function calendario(){
+  sel=sel||dia();
+  const h=new Date(), ini=new Date(h.getFullYear(),h.getMonth()+mes,1), total=new Date(ini.getFullYear(),ini.getMonth()+1,0).getDate();
+  const doDia=d=>[...eventos.filter(e=>e.data===d),...todos().filter(x=>x.a.proxima===d).map(x=>({tipo:'Revisão',texto:x.a.nome+' ('+x.m.nome+')'}))];
+  let g=['D','S','T','Q','Q','S','S'].map(s=>`<small>${s}</small>`).join('')+'<span></span>'.repeat(ini.getDay());
+  for(let i=1;i<=total;i++){
+    const d=new Date(ini.getFullYear(),ini.getMonth(),i).toLocaleDateString('sv-SE'), ev=doDia(d);
+    g+=`<button class="dia ${d===dia()?'hoje':''} ${ev.some(e=>e.tipo==='Prova')?'prova':ev.length?'marcado':''}" data-dia="${d}" aria-pressed="${d===sel}" aria-label="${br(d)}${ev.length?', '+ev.length+' marcado(s)':''}">${i}</button>`;
+  }
+  const lst=doDia(sel).map(e=>`<div class="evento"><span><span class="selo">${e.tipo}</span> ${esc(e.texto)}</span>${e.id?`<button class="apagar" data-apagar-evento="${e.id}" aria-label="Apagar">✕</button>`:''}</div>`).join('');
+  return `<h2>Calendário</h2><section class="cartao"><div class="rodape"><button data-mes="-1" aria-label="Mês anterior">‹</button><b>${ini.toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}</b><button data-mes="1" aria-label="Próximo mês">›</button></div><div class="mesgrade">${g}</div><h2>Dia ${br(sel)}</h2>${lst||'<p>Nada marcado.</p>'}<form id="evento"><select name="tipo" aria-label="Tipo"><option>Estudo</option><option>Revisão</option><option>Prova</option></select><input name="texto" placeholder="Ex.: Cálculo" aria-label="Descrição" maxlength="80" required><button class="mais" aria-label="Marcar no dia">+</button></form></section>`;
+}
+const tela=document.getElementById('tela');
+const dia=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString('sv-SE')};
+const br=s=>s.split('-').reverse().slice(0,2).join('/');
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const devida=a=>a.proxima&&a.proxima<=dia();
+const plano=a=>a.plano??(devida(a)?'revisar':null);
+const todos=()=>materias.flatMap(m=>m.assuntos.map(a=>({a,m})));
+
+function linha({a,m},comMateria){
+  const p=plano(a),feito=a.estudado&&!p;
+  const chips=['estudar','revisar'].map(v=>`<button class="chip" data-plano="${v}" data-id="${a.id}" aria-pressed="${p===v}">${v==='estudar'?'Estudar':'Revisar'}</button>`).join('');
+  let info=p?'Para '+p:!a.estudado?'A estudar':a.proxima?'Próx. revisão: '+br(a.proxima):'Revisões concluídas';
+  if(comMateria)info=esc(m.nome)+', '+info.toLowerCase();
+  return `<div class="linha ${feito?'feito':''}"><button class="marcar" data-marcar="${a.id}" aria-pressed="${feito}"><span class="caixa">${feito?'✓':''}</span><span><span class="nome">${esc(a.nome)}</span><small>${info}</small></span></button>${editando&&!comMateria?`<button class="apagar" data-apagar="${a.id}" aria-label="Apagar ${esc(a.nome)}">✕</button>`:''}${!p||(editando&&!comMateria)?`<div class="chips">${chips}</div>`:''}</div>`;
+}
+const campo=r=>`<form class="abre"><input name="nome" placeholder="${r}" aria-label="${r}" maxlength="80" required><button class="larga" style="width:auto;padding:0 16px">Salvar</button></form>`;
+
+function cartao(m){
+  const n=m.assuntos.length,f=m.assuntos.filter(a=>a.estudado).length,p=n?Math.round(f/n*100):0,on=m.id===aberta;
+  return `<section class="cartao"><button class="topo" data-abrir="${m.id}" aria-expanded="${on}"><span>${esc(m.nome)}<small>${f} de ${n} assuntos estudados</small></span><span class="pct">${p}%</span><span class="seta">▾</span></button><div class="barra"><i style="width:${p}%"></i></div>${on?`<div class="${anim==='abre'?'abre':''}">${m.assuntos.map(a=>linha({a,m})).join('')}${form===m.id?campo('Nome do assunto'):''}<div class="rodape"><button data-form="${m.id}">+ Adicionar assunto</button><button class="apagar" data-editar>${editando?'Pronto':'Editar'}</button></div>${editando?`<button class="contorno" data-apagar-materia="${m.id}">Apagar matéria</button>`:''}</div>`:''}</section>`;
+}
+
+function desenhar(){
+  let h='';
+  if(aba==='materias'){
+    h=`<div class="cabeca"><h1>Matérias</h1><button class="mais" data-form="nova" aria-label="Nova matéria">+</button></div>${form==='nova'?campo('Nome da matéria'):''}${materias.length?materias.map(cartao).join(''):'<p>Comece cadastrando uma matéria. Depois, adicione os assuntos dentro dela.</p><br>'}`;
+    h+=calendario();
+  }else if(aba==='estudar'||aba==='revisoes'){
+    const v=aba==='estudar'?'estudar':'revisar';
+    const r=todos().filter(x=>plano(x.a)===v);
+    h=`<h1>Para ${v}</h1>${r.length?`<div class="cartao">${r.map(x=>linha(x,true)).join('')}</div>`:`<p>Nada para ${v}. Em Matérias, toque em “${v==='estudar'?'Estudar':'Revisar'}” no assunto que quiser.</p>`}`;
+  }else{
+    h='<h1>Sua semana</h1>';
+    let vazia=true;
+    for(let i=1;i<=7;i++){
+      const r=todos().filter(x=>x.a.proxima===dia(i));
+      if(!r.length)continue;
+      vazia=false;
+      const d=new Date();d.setDate(d.getDate()+i);
+      h+=`<h2>${d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'short'})}</h2><div class="cartao">${r.map(x=>`<div>${esc(x.a.nome)}<small>${esc(x.m.nome)}</small></div>`).join('<br>')}</div>`;
+    }
+    if(vazia)h+='<p>Nenhuma revisão nos próximos 7 dias.</p>';
+  }
+  tela.innerHTML=h;
+  tela.className='';
+  if(anim.startsWith('tela')){tela.style.setProperty('--de',anim==='tela-volta'?'-24px':'24px');void tela.offsetWidth;tela.className='entra'}
+  anim='';
+  document.querySelectorAll('nav button').forEach(b=>b.dataset.aba===aba?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  tela.querySelector('form:not(#evento) input')?.focus();
+}
+
+const botaoTema=document.getElementById('tema');
+function tema(t){
+  document.documentElement.dataset.tema=t;
+  botaoTema.textContent=t==='escuro'?'☀':'☾';
+  botaoTema.setAttribute('aria-label',t==='escuro'?'Mudar para tema claro':'Mudar para tema escuro');
+}
+let temaSalvo='claro';
+try{temaSalvo=localStorage.getItem(CHAVE+'-tema')||'claro'}catch(e){}
+tema(temaSalvo);
+botaoTema.addEventListener('click',e=>{
+  e.stopPropagation();
+  const t=document.documentElement.dataset.tema==='escuro'?'claro':'escuro';
+  tema(t);try{localStorage.setItem(CHAVE+'-tema',t)}catch(e){}
+});
+
+const amor=document.getElementById('amor');
+const mostrarAmor=ver=>e=>{e.stopPropagation();amor.hidden=!ver};
+document.getElementById('abrirAmor').addEventListener('click',mostrarAmor(true));
+document.getElementById('fecharAmor').addEventListener('click',mostrarAmor(false));
+
+document.addEventListener('submit',e=>{
+  e.preventDefault();
+  if(e.target.id==='evento'){
+    const texto=e.target.texto.value.trim();if(!texto)return;
+    eventos.push({id:Date.now().toString(36),data:sel,tipo:e.target.tipo.value,texto});
+    salvarAgenda();desenhar();return;
+  }
+  const nome=e.target.nome.value.trim();if(!nome)return;
+  const id=Date.now().toString(36);
+  if(form==='nova'){materias.push({id,nome,assuntos:[]});aberta=id}
+  else materias.find(m=>m.id===form).assuntos.push({id,nome,estudado:false,etapa:0,proxima:null});
+  form=null;salvar();desenhar();
+});
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.form)return;
+  const d=b.dataset;
+  if((d.apagar||d.apagarMateria||d.apagarEvento)&&!d.certeza){d.certeza=1;b.textContent=d.apagarMateria?'Toque de novo para apagar':'Apagar?';setTimeout(()=>{if(b.isConnected)desenhar()},4000);return}
+  if(d.aba&&d.aba!==aba){anim=ABAS.indexOf(d.aba)<ABAS.indexOf(aba)?'tela-volta':'tela';aba=d.aba;form=null;editando=false;scrollTo(0,0)}
+  if(d.abrir){aberta=aberta===d.abrir?null:d.abrir;form=null;editando=false;anim='abre'}
+  if(d.form)form=d.form;
+  if('editar' in d)editando=!editando;
+  if(d.mes){mes+=Number(d.mes);const h=new Date();sel=new Date(h.getFullYear(),h.getMonth()+mes,1).toLocaleDateString('sv-SE')}
+  if(d.dia)sel=d.dia;
+  if(d.apagarEvento){eventos=eventos.filter(x=>x.id!==d.apagarEvento);salvarAgenda()}
+  if(d.plano)todos().find(x=>x.a.id===d.id).a.plano=d.plano;
+  if(d.marcar){
+    const a=todos().find(x=>x.a.id===d.marcar).a;
+    const p=plano(a);
+    if(p||!a.estudado){
+      a.anterior={estudado:a.estudado,etapa:a.etapa,proxima:a.proxima,plano:a.plano};
+      a.etapa=a.estudado&&p!=='estudar'?a.etapa+1:0;a.estudado=true;delete a.plano;
+      a.proxima=a.etapa<INTERVALOS.length?dia(INTERVALOS[a.etapa]):null;
+    }else if(a.anterior){Object.assign(a,a.anterior);delete a.anterior}
+  }
+  if(d.apagar)materias.forEach(m=>m.assuntos=m.assuntos.filter(a=>a.id!==d.apagar));
+  if(d.apagarMateria){materias=materias.filter(m=>m.id!==d.apagarMateria);editando=false}
+  salvar();desenhar();
+});
+desenhar();
+</script>
+</body>
+</html>
